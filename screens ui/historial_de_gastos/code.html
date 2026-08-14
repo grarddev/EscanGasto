@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>EscanGasto - Historial</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600&amp;family=Manrope:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#001f29",
+                        "primary": "#446370",
+                        "tertiary-container": "#d4a888",
+                        "outline": "#72787b",
+                        "on-secondary-container": "#526871",
+                        "surface-variant": "#e3e2e3",
+                        "on-secondary-fixed-variant": "#344a52",
+                        "on-primary": "#ffffff",
+                        "secondary": "#4c626a",
+                        "inverse-primary": "#abcbdb",
+                        "secondary-fixed": "#cfe6f1",
+                        "surface-container-low": "#f4f3f4",
+                        "on-error-container": "#93000a",
+                        "on-primary-container": "#294855",
+                        "inverse-on-surface": "#f1f0f1",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#c1c7cb",
+                        "primary-fixed": "#c7e8f7",
+                        "error": "#ba1a1a",
+                        "on-primary-fixed-variant": "#2c4b58",
+                        "on-secondary-fixed": "#071e26",
+                        "tertiary-fixed-dim": "#ebbd9c",
+                        "tertiary-fixed": "#ffdcc4",
+                        "on-surface-variant": "#42484b",
+                        "surface-container-high": "#e8e8e9",
+                        "on-surface": "#1a1c1d",
+                        "surface": "#faf9fa",
+                        "surface-bright": "#faf9fa",
+                        "error-container": "#ffdad6",
+                        "on-background": "#1a1c1d",
+                        "on-tertiary-fixed-variant": "#5f4027",
+                        "on-tertiary-fixed": "#2d1502",
+                        "primary-container": "#96b6c5",
+                        "background": "#faf9fa",
+                        "inverse-surface": "#2f3131",
+                        "secondary-fixed-dim": "#b3cad4",
+                        "surface-container": "#eeeeee",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#abcbdb",
+                        "tertiary": "#7a573c",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#cfe6f1",
+                        "surface-dim": "#dadadb",
+                        "on-tertiary-container": "#5c3d24",
+                        "surface-container-highest": "#e3e2e3",
+                        "surface-tint": "#446370",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xl": "64px",
+                        "md": "24px",
+                        "base": "8px",
+                        "xs": "4px",
+                        "margin-mobile": "20px",
+                        "gutter-mobile": "16px",
+                        "sm": "12px",
+                        "lg": "40px"
+                    },
+                    "fontFamily": {
+                        "body-sm": ["Manrope"],
+                        "price-display": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "label-caps": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "price-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-sm min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-margin-mobile py-md bg-background dark:bg-background flat no shadows docked full-width top-0 sticky z-40">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-variant flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity">
+<img alt="user_profile_photo" class="w-full h-full object-cover" data-alt="A close up, high quality profile photo of an organized professional individual against a soft, well lit, minimalist studio background in a light mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdrT9TdfCYr_BTqq4Yt5R10Okrz95hexe6LHGY8uCAci_zV1IWUljNt0w5tJuXEQUk9p67WpDBowXUllP449escMxa8Yh-SKqHok96CeBMdApSW0JzYKUuCAWGENTDPaGZ0VU4T-2Tp5OMtCcF9ze9huIIxzvtfjy1XhThs0yFB59MFY51XCkypVSRSwUm_OFkdoN41SHb3grwNDRwwpMSr_acepmXh4iHyJd7crhWESR68s4uzvftdw"/>
+</div>
+<div class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary dark:text-primary-fixed-dim text-center">
+            EscanGasto
+        </div>
+<div class="w-10 h-10 flex items-center justify-center cursor-pointer hover:opacity-80 transition-opacity text-primary dark:text-primary-fixed-dim">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="px-margin-mobile">
+<!-- Header & Summary -->
+<div class="pt-sm pb-md">
+<h1 class="font-headline-md text-headline-md text-on-background mb-xs">Historial</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Revisa tus gastos recientes</p>
+</div>
+<!-- Filter Bar -->
+<div class="flex gap-sm overflow-x-auto hide-scrollbar pb-sm mb-sm sticky top-[88px] z-30 bg-background/95 backdrop-blur-sm -mx-margin-mobile px-margin-mobile">
+<button class="flex items-center gap-xs px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full font-label-caps text-label-caps text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap shadow-[0px_2px_8px_rgba(150,182,197,0.1)]">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                Este Mes
+                <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</button>
+<button class="flex items-center gap-xs px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full font-label-caps text-label-caps text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap shadow-[0px_2px_8px_rgba(150,182,197,0.1)]">
+<span class="material-symbols-outlined text-[16px]">category</span>
+                Categorías
+                <span class="material-symbols-outlined text-[16px]">arrow_drop_down</span>
+</button>
+<button class="flex items-center gap-xs px-4 py-2 bg-surface-container-lowest border border-outline-variant rounded-full font-label-caps text-label-caps text-on-surface hover:bg-surface-container-low transition-colors whitespace-nowrap shadow-[0px_2px_8px_rgba(150,182,197,0.1)]">
+<span class="material-symbols-outlined text-[16px]">sort</span>
+                Más recientes
+            </button>
+</div>
+<!-- Expense List -->
+<div class="flex flex-col gap-base">
+<!-- Item 1 -->
+<div class="flex items-center justify-between p-sm bg-surface-container-lowest rounded-xl shadow-[0px_10px_30px_rgba(150,182,197,0.15)] active:scale-95 transition-transform cursor-pointer">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-full bg-[#EEE0C9] flex items-center justify-center text-[#2D3436]">
+<span class="material-symbols-outlined">restaurant</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface text-[16px] leading-[22px]">Restaurante El Olivo</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hoy, 14:30 • Comida</p>
+</div>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface text-[18px]">
+                    -$45.00
+                </div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between p-sm bg-surface-container-lowest rounded-xl shadow-[0px_10px_30px_rgba(150,182,197,0.15)] active:scale-95 transition-transform cursor-pointer">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-full bg-[#ADC4CE]/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">flight</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface text-[16px] leading-[22px]">Aerolíneas Volar</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ayer, 09:15 • Viaje</p>
+</div>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface text-[18px]">
+                    -$320.50
+                </div>
+</div>
+<!-- Date Group Divider -->
+<div class="py-sm">
+<span class="font-label-caps text-label-caps text-outline">Semana Pasada</span>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between p-sm bg-surface-container-lowest rounded-xl shadow-[0px_10px_30px_rgba(150,182,197,0.15)] active:scale-95 transition-transform cursor-pointer">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-full bg-[#EEE0C9] flex items-center justify-center text-[#2D3436]">
+<span class="material-symbols-outlined">local_gas_station</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface text-[16px] leading-[22px]">Gasolinera Centro</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">12 Oct • Transporte</p>
+</div>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface text-[18px]">
+                    -$60.00
+                </div>
+</div>
+<!-- Item 4 -->
+<div class="flex items-center justify-between p-sm bg-surface-container-lowest rounded-xl shadow-[0px_10px_30px_rgba(150,182,197,0.15)] active:scale-95 transition-transform cursor-pointer">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined">shopping_cart</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface text-[16px] leading-[22px]">Supermercado Express</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">10 Oct • Despensa</p>
+</div>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface text-[18px]">
+                    -$112.30
+                </div>
+</div>
+<!-- Item 5 -->
+<div class="flex items-center justify-between p-sm bg-surface-container-lowest rounded-xl shadow-[0px_10px_30px_rgba(150,182,197,0.15)] active:scale-95 transition-transform cursor-pointer">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-full bg-error-container/50 flex items-center justify-center text-on-error-container">
+<span class="material-symbols-outlined">medical_services</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface text-[16px] leading-[22px]">Farmacia San José</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">08 Oct • Salud</p>
+</div>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface text-[18px]">
+                    -$25.80
+                </div>
+</div>
+</div>
+<!-- Load More Button -->
+<div class="mt-md text-center">
+<button class="font-label-caps text-label-caps text-primary hover:text-primary-fixed-dim transition-colors py-sm px-md rounded-full bg-secondary-container/20">Cargar más resultados</button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-surface-container-lowest rounded-t-xl shadow-[0px_-10px_30px_rgba(150,182,197,0.15)] md:hidden">
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant p-2 hover:bg-surface-container-high transition-colors rounded-xl" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]">home</span>
+</a>
+<!-- Active (Historial) -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary-container bg-secondary-container/30 rounded-full p-2 scale-90 duration-200" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]" data-weight="fill">history</span>
+</a>
+<!-- Scan Button (Primary FAB-style in nav) -->
+<a class="flex flex-col items-center justify-center -mt-8" href="#">
+<div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0px_15px_35px_rgba(0,0,0,0.1)] hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-[28px]">qr_code_scanner</span>
+</div>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant p-2 hover:bg-surface-container-high transition-colors rounded-xl" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]">leaderboard</span>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant p-2 hover:bg-surface-container-high transition-colors rounded-xl" href="#">
+<span class="material-symbols-outlined mb-1 text-[24px]">person</span>
+</a>
+</nav>
+</body></html>

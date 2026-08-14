@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EscanGasto - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&amp;family=Manrope:wght@200..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-primary-fixed": "#001f29",
+                      "primary": "#446370",
+                      "tertiary-container": "#d4a888",
+                      "outline": "#72787b",
+                      "on-secondary-container": "#526871",
+                      "surface-variant": "#e3e2e3",
+                      "on-secondary-fixed-variant": "#344a52",
+                      "on-primary": "#ffffff",
+                      "secondary": "#4c626a",
+                      "inverse-primary": "#abcbdb",
+                      "secondary-fixed": "#cfe6f1",
+                      "surface-container-low": "#f4f3f4",
+                      "on-error-container": "#93000a",
+                      "on-primary-container": "#294855",
+                      "inverse-on-surface": "#f1f0f1",
+                      "surface-container-lowest": "#ffffff",
+                      "outline-variant": "#c1c7cb",
+                      "primary-fixed": "#c7e8f7",
+                      "error": "#ba1a1a",
+                      "on-primary-fixed-variant": "#2c4b58",
+                      "on-secondary-fixed": "#071e26",
+                      "tertiary-fixed-dim": "#ebbd9c",
+                      "tertiary-fixed": "#ffdcc4",
+                      "on-surface-variant": "#42484b",
+                      "surface-container-high": "#e8e8e9",
+                      "on-surface": "#1a1c1d",
+                      "surface": "#faf9fa",
+                      "surface-bright": "#faf9fa",
+                      "error-container": "#ffdad6",
+                      "on-background": "#1a1c1d",
+                      "on-tertiary-fixed-variant": "#5f4027",
+                      "on-tertiary-fixed": "#2d1502",
+                      "primary-container": "#96b6c5",
+                      "background": "#faf9fa",
+                      "inverse-surface": "#2f3131",
+                      "secondary-fixed-dim": "#b3cad4",
+                      "surface-container": "#eeeeee",
+                      "on-error": "#ffffff",
+                      "primary-fixed-dim": "#abcbdb",
+                      "tertiary": "#7a573c",
+                      "on-secondary": "#ffffff",
+                      "secondary-container": "#cfe6f1",
+                      "surface-dim": "#dadadb",
+                      "on-tertiary-container": "#5c3d24",
+                      "surface-container-highest": "#e3e2e3",
+                      "surface-tint": "#446370",
+                      "on-tertiary": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "xl": "64px",
+                      "md": "24px",
+                      "base": "8px",
+                      "xs": "4px",
+                      "margin-mobile": "20px",
+                      "gutter-mobile": "16px",
+                      "sm": "12px",
+                      "lg": "40px"
+              },
+              "fontFamily": {
+                      "body-sm": [
+                              "Manrope"
+                      ],
+                      "price-display": [
+                              "Manrope"
+                      ],
+                      "headline-lg": [
+                              "Manrope"
+                      ],
+                      "headline-md": [
+                              "Manrope"
+                      ],
+                      "body-lg": [
+                              "Manrope"
+                      ],
+                      "label-caps": [
+                              "Hanken Grotesk"
+                      ],
+                      "headline-lg-mobile": [
+                              "Manrope"
+                      ]
+              },
+              "fontSize": {
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "price-display": [
+                              "28px",
+                              {
+                                      "lineHeight": "34px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+        }
+        
+        .ambient-shadow-card {
+            box-shadow: 0px 10px 30px rgba(150, 182, 197, 0.15);
+        }
+        
+        .ambient-shadow-fab {
+            box-shadow: 0px 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .donut-segment {
+            transition: stroke-width 0.3s ease;
+        }
+        .donut-segment:hover {
+            stroke-width: 32;
+        }
+      </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-background pb-32 md:pb-0 md:pt-24 min-h-screen">
+<!-- TopAppBar (Hidden on mobile, visible on desktop) -->
+<header class="hidden md:flex justify-between items-center w-full px-margin-mobile py-md bg-background dark:bg-background top-0 fixed z-50">
+<div class="flex items-center gap-sm hover:opacity-80 transition-opacity">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A small, professional circular avatar portrait of a modern business person in a light, serene office setting. Soft, diffuse daylight lighting, organic color palette with subtle warm tones. The person is smiling gently, exuding calm efficiency." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA8Ja4koczm_D0NiJErp7NKIbuQwKBBss6YnhB4NTFz-f8vQwTbBuaSGyQruSqDlKnFXh1Vk5QKP11LTYvc_06ykZaC9XaEr5ZInXjC6Aos9m5BBIrUpQFCq1a0JuPkVH_GQqZxJQx2e44FbiX-FyrCGB4dA9uZ5f6JuaHgMoZGjnoXtKcXBCw0vX8-b3dhoWx5fIvvSxpsv_7JrJYI9CJO_zH3b1Kh9lQ8CTvEpK-GBKW3LsSv6VQbnA"/>
+<h1 class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary-fixed-dim">EscanGasto</h1>
+</div>
+<nav class="flex gap-md">
+<a class="text-primary dark:text-primary-fixed-dim font-body-lg text-body-lg hover:opacity-80 transition-opacity" href="#">Home</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-body-lg text-body-lg hover:opacity-80 transition-opacity" href="#">history</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-body-lg text-body-lg hover:opacity-80 transition-opacity" href="#">qr_code_scanner</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-body-lg text-body-lg hover:opacity-80 transition-opacity" href="#">leaderboard</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant font-body-lg text-body-lg hover:opacity-80 transition-opacity" href="#">person</a>
+</nav>
+<button class="hover:opacity-80 transition-opacity text-primary dark:text-primary-fixed-dim">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+</header>
+<!-- Mobile Header -->
+<div class="md:hidden flex justify-between items-center px-margin-mobile py-md bg-background sticky top-0 z-40">
+<div class="flex items-center gap-sm">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A small, professional circular avatar portrait of a modern business person in a light, serene office setting. Soft, diffuse daylight lighting, organic color palette with subtle warm tones. The person is smiling gently, exuding calm efficiency." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFQHgTgUTVnbAjoCgog6eLxE2xJqj00OLzjFbN-PjYAXc5UzHHVB8gxSTPc8psvckT0rAD1aogXZwQpPwk_S7Uh9Z9uEX5O8g-fAQ86ID9JiSXd4a0ux6Cnz25G7GAORLaGtdQ0r3QVt0Ah7jlsVtXZZoS7sL3jQYx-zxiYQfbzyI2z8H0aGyfmazQFnrIMZok0h-dna_WOq2HyV50i4wL8vuOpeC5MBKh_jpSaqey3_TZL6gi87_Kag"/>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">¡Hola,</p>
+<h2 class="font-headline-md text-headline-md text-on-background">Usuario!</h2>
+</div>
+</div>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container-lowest ambient-shadow-card text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">notifications</span>
+</button>
+</div>
+<!-- Main Content Canvas -->
+<main class="px-margin-mobile max-w-4xl mx-auto space-y-lg mt-md md:mt-lg">
+<!-- Desktop Welcome -->
+<div class="hidden md:block">
+<h2 class="font-headline-lg text-headline-lg text-on-background">¡Hola, Usuario!</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Resumen de tus finanzas este mes.</p>
+</div>
+<!-- Total Spent Card -->
+<section class="bg-secondary text-on-secondary rounded-[24px] p-md ambient-shadow-card relative overflow-hidden">
+<!-- Decorative gradient orb -->
+<div class="absolute -top-10 -right-10 w-48 h-48 bg-secondary-fixed opacity-20 rounded-full blur-2xl"></div>
+<div class="relative z-10">
+<p class="font-body-sm text-body-sm opacity-90 mb-xs">Gasto total del mes</p>
+<h3 class="font-price-display text-price-display text-4xl md:text-5xl">$1,245.50</h3>
+<div class="mt-sm flex items-center gap-2">
+<span class="bg-tertiary/20 text-tertiary-fixed px-2 py-1 rounded-full font-label-caps text-label-caps flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+                        +12% vs mes pasado
+                    </span>
+</div>
+</div>
+</section>
+<!-- Analytics & Quick Actions Bento Grid -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<!-- Category Donut Chart -->
+<div class="bg-surface-container-lowest rounded-xl p-md ambient-shadow-card flex flex-col">
+<h3 class="font-headline-md text-headline-md mb-sm text-on-background">Gastos por Categoría</h3>
+<div class="flex-1 flex items-center justify-center relative min-h-[200px]">
+<!-- Simple SVG Donut Chart -->
+<svg class="w-48 h-48 transform -rotate-90" viewbox="0 0 100 100">
+<!-- Comida (40%) -->
+<circle class="donut-segment text-primary" cx="50" cy="50" fill="transparent" r="30" stroke="currentColor" stroke-dasharray="75.4 188.5" stroke-dashoffset="0" stroke-width="20"></circle>
+<!-- Transporte (30%) -->
+<circle class="donut-segment text-tertiary-container" cx="50" cy="50" fill="transparent" r="30" stroke="currentColor" stroke-dasharray="56.5 188.5" stroke-dashoffset="-75.4" stroke-width="20"></circle>
+<!-- Entretenimiento (20%) -->
+<circle class="donut-segment text-secondary" cx="50" cy="50" fill="transparent" r="30" stroke="currentColor" stroke-dasharray="37.7 188.5" stroke-dashoffset="-131.9" stroke-width="20"></circle>
+<!-- Otros (10%) -->
+<circle class="donut-segment text-surface-variant" cx="50" cy="50" fill="transparent" r="30" stroke="currentColor" stroke-dasharray="18.9 188.5" stroke-dashoffset="-169.6" stroke-width="20"></circle>
+</svg>
+<!-- Center Label -->
+<div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Total</span>
+<span class="font-headline-md text-headline-md text-primary">100%</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="grid grid-cols-2 gap-xs mt-sm">
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 rounded-full bg-primary"></div>
+<span class="font-body-sm text-body-sm text-on-surface">Comida</span>
+</div>
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 rounded-full bg-tertiary-container"></div>
+<span class="font-body-sm text-body-sm text-on-surface">Transporte</span>
+</div>
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 rounded-full bg-secondary"></div>
+<span class="font-body-sm text-body-sm text-on-surface">Ocio</span>
+</div>
+<div class="flex items-center gap-xs">
+<div class="w-3 h-3 rounded-full bg-surface-variant"></div>
+<span class="font-body-sm text-body-sm text-on-surface">Otros</span>
+</div>
+</div>
+</div>
+<!-- Recent Tickets List -->
+<div class="bg-surface-container-lowest rounded-xl p-md ambient-shadow-card flex flex-col">
+<div class="flex justify-between items-center mb-md">
+<h3 class="font-headline-md text-headline-md text-on-background">Últimos tickets</h3>
+<button class="text-primary font-body-sm text-body-sm hover:underline">Ver todos</button>
+</div>
+<div class="space-y-sm flex-1">
+<!-- Item 1 -->
+<div class="flex items-center justify-between p-sm rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-lg bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A close-up, softly blurred photo of a small coffee shop receipt resting on a pristine white marble cafe table. Natural, warm morning sunlight filters across the paper, highlighting the printed text slightly. Serene, clean, minimalist aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHeeQ35-A7oEU2cec0fupLiEk7RFvXtrfNW7YxR2bIpbl1AVT5bMcdNLRf0QuY8BISa2AqoVhAQF8Xm4e9zChXuk4-7O8SRRZkS-FzgtDN59TTk7bF3KGjl_845XG0fPphQkdPdD4yELPfiJZgGs6j4zbMOrco4ioQcEsL7bxID9zdGRLim1BhwBGxKCN1GFksqinQCfnEKm-MgHM803e2fvuPEIfHXY883fckLJeQ_2exlMw9fJ5hxg"/>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface group-hover:text-primary transition-colors">Starbucks</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hoy, 09:30 AM</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md text-on-background">-$4.50</p>
+<span class="inline-block bg-[#EEE0C9] text-[#2D3436] px-2 py-0.5 rounded-full font-label-caps text-label-caps mt-1">Comida</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between p-sm rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-lg bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A crisp macro shot of a bright yellow taxi receipt held loosely against a blurred urban background. The aesthetic is clean and modern, with soft daylight and muted complementary colors, emphasizing the utility and simplicity of the paper." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd1qFlxAZ6D1HQ9ZkTfdnqQvi2jtUJ3G7IQfkK1PYdcTzVW1Q5w96Fl3W23xqAXwhnNb8aGuVXSce-oPp0vXIYngSkmIO9sO4ONZzpfFXWP5rlJLYbqDkZw2DAi_l4lgcZaMOpPTzNIMcnbwtjpDXQHyUmKX2RK54AfYXTsweqBez7rSRL6pzNzgNRG0Ug5kIMhx5s2RWcqbNDYJDFZcS-nwhpHq_b9HZAsZ1UgZg8ahbTWHsSdyBLKQ"/>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface group-hover:text-primary transition-colors">Uber</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ayer, 18:45 PM</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md text-on-background">-$15.20</p>
+<span class="inline-block bg-[#EEE0C9] text-[#2D3436] px-2 py-0.5 rounded-full font-label-caps text-label-caps mt-1">Transporte</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between p-sm rounded-lg hover:bg-surface-container-low transition-colors cursor-pointer group">
+<div class="flex items-center gap-sm">
+<div class="w-12 h-12 rounded-lg bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A minimal, top-down view of a grocery store receipt lying flat on a smooth, light grey wooden surface. Soft, even studio lighting creates a serene, highly organized feel, highlighting the texture of the receipt paper against the wood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy9kTGEmxu0wauHDLtSkFtTwFg0-2f5ectd9EPavXqg_A_N7_1pVFO_LB9pNi53BKl2qW22t9yqr9BjXvfmsFG8skOwWEPTSP4cD9gyTK5GTBN5iGUXZzDnm4PI6uZUA8Cu11xYdCJwhjLHVZ9zRkjotF-2blLRtH8JHvLDmbQoZFo43s_B6SeoQSzBYGtcJOJEvzKZiFGU0oaSjRwWTqqF78fOSSVfFOrcOjeuVdZIlSXE109DUkBqQ"/>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface group-hover:text-primary transition-colors">Supermercado</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">22 Oct, 10:15 AM</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-headline-md text-headline-md text-on-background">-$84.30</p>
+<span class="inline-block bg-[#EEE0C9] text-[#2D3436] px-2 py-0.5 rounded-full font-label-caps text-label-caps mt-1">Comida</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Floating Action Button (FAB) -->
+<button class="fixed bottom-24 md:bottom-12 right-margin-mobile w-14 h-14 bg-primary text-on-primary rounded-full flex items-center justify-center ambient-shadow-fab hover:scale-105 active:scale-95 transition-transform z-40 group">
+<span class="material-symbols-outlined text-2xl group-hover:rotate-90 transition-transform duration-300" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+<!-- BottomNavBar (Visible on mobile, hidden on desktop) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-surface-container-lowest rounded-t-xl shadow-[0px_-10px_30px_rgba(150,182,197,0.15)] shadow-lg">
+<!-- Active Nav Item -->
+<a class="flex flex-col items-center justify-center text-primary dark:text-primary-container bg-secondary-container/30 rounded-full p-2 scale-90 duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+</a>
+<!-- Inactive Nav Items -->
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant p-2 hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant p-2 hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">qr_code_scanner</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant p-2 hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">leaderboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline dark:text-outline-variant p-2 hover:bg-surface-container-high transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">person</span>
+</a>
+</nav>
+</body></html>

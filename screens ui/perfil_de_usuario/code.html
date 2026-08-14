@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>EscanGasto - Perfil y Ajustes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&amp;family=Hanken+Grotesk:wght@600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#001f29",
+                        "primary": "#446370",
+                        "tertiary-container": "#d4a888",
+                        "outline": "#72787b",
+                        "on-secondary-container": "#526871",
+                        "surface-variant": "#e3e2e3",
+                        "on-secondary-fixed-variant": "#344a52",
+                        "on-primary": "#ffffff",
+                        "secondary": "#4c626a",
+                        "inverse-primary": "#abcbdb",
+                        "secondary-fixed": "#cfe6f1",
+                        "surface-container-low": "#f4f3f4",
+                        "on-error-container": "#93000a",
+                        "on-primary-container": "#294855",
+                        "inverse-on-surface": "#f1f0f1",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#c1c7cb",
+                        "primary-fixed": "#c7e8f7",
+                        "error": "#ba1a1a",
+                        "on-primary-fixed-variant": "#2c4b58",
+                        "on-secondary-fixed": "#071e26",
+                        "tertiary-fixed-dim": "#ebbd9c",
+                        "tertiary-fixed": "#ffdcc4",
+                        "on-surface-variant": "#42484b",
+                        "surface-container-high": "#e8e8e9",
+                        "on-surface": "#1a1c1d",
+                        "surface": "#faf9fa",
+                        "surface-bright": "#faf9fa",
+                        "error-container": "#ffdad6",
+                        "on-background": "#1a1c1d",
+                        "on-tertiary-fixed-variant": "#5f4027",
+                        "on-tertiary-fixed": "#2d1502",
+                        "primary-container": "#96b6c5",
+                        "background": "#faf9fa",
+                        "inverse-surface": "#2f3131",
+                        "secondary-fixed-dim": "#b3cad4",
+                        "surface-container": "#eeeeee",
+                        "on-error": "#ffffff",
+                        "primary-fixed-dim": "#abcbdb",
+                        "tertiary": "#7a573c",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#cfe6f1",
+                        "surface-dim": "#dadadb",
+                        "on-tertiary-container": "#5c3d24",
+                        "surface-container-highest": "#e3e2e3",
+                        "surface-tint": "#446370",
+                        "on-tertiary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xl": "64px",
+                        "md": "24px",
+                        "base": "8px",
+                        "xs": "4px",
+                        "margin-mobile": "20px",
+                        "gutter-mobile": "16px",
+                        "sm": "12px",
+                        "lg": "40px"
+                    },
+                    "fontFamily": {
+                        "body-sm": ["Manrope"],
+                        "price-display": ["Manrope"],
+                        "headline-lg": ["Manrope"],
+                        "headline-md": ["Manrope"],
+                        "body-lg": ["Manrope"],
+                        "label-caps": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Manrope"]
+                    },
+                    "fontSize": {
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "price-display": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-lg min-h-screen pb-24 flex flex-col">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 bg-background flex justify-between items-center w-full px-margin-mobile py-md z-40 sticky">
+<div class="flex items-center gap-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container-high overflow-hidden">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A close-up portrait of a professional individual in a soft, bright environment. The lighting is diffused and pleasant, creating a serene mood. The background is slightly blurred and minimalistic, aligning with a light-mode aesthetic. High quality, realistic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAarec0hxcQB2fJtrPL7v51_sdJ184kQ785QguR7Rk64GWLXiCIqqeu56ycoihB0hGKXxEtePkc-ms3xRx9g0tFQj87FCBgaYcmRffg4O3FKSDQkcI7K5CoOvpNbgoCzh4HtO8yozhf8biIY1BnMnOuaXVkylo6C2L0d5vho_FQxOgXvWsqjw_8PNKp5L12Ot6hzdya45P7XJ6wPMeoO9HlP6fPd2VVo72CEN0Fyzrv0aDjORErWwv2-g"/>
+</div>
+</div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-primary">EscanGasto</h1>
+<button aria-label="Notifications" class="text-primary hover:opacity-80 transition-opacity active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[24px]" data-icon="notifications">notifications</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-grow px-margin-mobile flex flex-col gap-lg mt-sm">
+<!-- Profile Header Area -->
+<section class="flex flex-col items-center justify-center pt-md pb-sm">
+<div class="relative w-24 h-24 mb-sm rounded-full bg-surface-container shadow-[0px_10px_30px_rgba(150,182,197,0.15)] p-1">
+<div class="w-full h-full rounded-full overflow-hidden border-2 border-surface-container-lowest">
+<img alt="Profile Picture" class="w-full h-full object-cover" data-alt="A clear, professional headshot of a user against a neutral background. The lighting is soft and even, highlighting a friendly expression. The aesthetic is clean and modern, fitting a professional utility application." src="https://lh3.googleusercontent.com/aida-public/AB6AXuADq64T4bsMvOJF69J5ODGRp_co9RMiSJXFhZVieqAGfWEx6nPzDEXt73vFv1iT5ghu2VcIDtQw2brz-qcdQKNO2KFsiIZCIhZh9s5eq2yemw3UeE66mhaBspO_tocGPG86JPhfac3NxQ-OIONeD1nMG6NOUFF6EPks1xvcqOLIKiIb92OQEmILWw4GGLnV6ybiv96rKEcLBxTmHiSHoJsea98S4oSFgfz__DPb1SfdFzaTU9jJZ4ED7A"/>
+</div>
+<button class="absolute bottom-0 right-0 bg-primary text-on-primary w-8 h-8 rounded-full flex items-center justify-center shadow-lg hover:opacity-80 transition-opacity active:scale-95">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Alex Thompson</h2>
+<p class="font-body-sm text-body-sm text-outline">alex.thompson@example.com</p>
+</section>
+<!-- Settings Options List -->
+<section class="flex flex-col gap-sm">
+<!-- Export Reports -->
+<button class="w-full bg-surface-container-lowest rounded-xl p-4 flex items-center justify-between shadow-[0px_10px_30px_rgba(150,182,197,0.15)] hover:bg-surface-container-lowest/80 transition-colors active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-secondary-container/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">download</span>
+</div>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold">Exportar reportes</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</button>
+<!-- Dark Mode Toggle -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-4 flex items-center justify-between shadow-[0px_10px_30px_rgba(150,182,197,0.15)]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-secondary-container/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">dark_mode</span>
+</div>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold">Modo oscuro</span>
+</div>
+<!-- Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-surface-variant after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+</label>
+</div>
+<!-- Notifications -->
+<button class="w-full bg-surface-container-lowest rounded-xl p-4 flex items-center justify-between shadow-[0px_10px_30px_rgba(150,182,197,0.15)] hover:bg-surface-container-lowest/80 transition-colors active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-secondary-container/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined">notifications_active</span>
+</div>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold">Notificaciones</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</button>
+<!-- Separator for destructive actions -->
+<div class="h-4"></div>
+<!-- Logout -->
+<button class="w-full bg-surface-container-lowest rounded-xl p-4 flex items-center justify-between shadow-[0px_10px_30px_rgba(150,182,197,0.15)] hover:bg-error-container/20 transition-colors active:scale-[0.98]">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-error-container/30 flex items-center justify-center text-error">
+<span class="material-symbols-outlined">logout</span>
+</div>
+<span class="font-body-lg text-body-lg text-error font-semibold">Cerrar sesión</span>
+</div>
+<span class="material-symbols-outlined text-error/50">chevron_right</span>
+</button>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-surface-container-lowest rounded-t-xl shadow-[0px_-10px_30px_rgba(150,182,197,0.15)] shadow-lg pb-[max(env(safe-area-inset-bottom),0.75rem)] md:hidden">
+<!-- Home (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline p-2 hover:bg-surface-container-high transition-colors rounded-xl active:scale-90 duration-200">
+<span class="material-symbols-outlined text-[24px]" data-icon="home">home</span>
+</button>
+<!-- History (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline p-2 hover:bg-surface-container-high transition-colors rounded-xl active:scale-90 duration-200">
+<span class="material-symbols-outlined text-[24px]" data-icon="history">history</span>
+</button>
+<!-- QR Scanner (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline p-2 hover:bg-surface-container-high transition-colors rounded-xl active:scale-90 duration-200">
+<span class="material-symbols-outlined text-[24px]" data-icon="qr_code_scanner">qr_code_scanner</span>
+</button>
+<!-- Leaderboard (Inactive) -->
+<button class="flex flex-col items-center justify-center text-outline p-2 hover:bg-surface-container-high transition-colors rounded-xl active:scale-90 duration-200">
+<span class="material-symbols-outlined text-[24px]" data-icon="leaderboard">leaderboard</span>
+</button>
+<!-- Profile (Active) -->
+<button class="flex flex-col items-center justify-center text-primary bg-secondary-container/30 rounded-full p-2 hover:bg-surface-container-high transition-colors active:scale-90 duration-200 w-16 h-12">
+<span class="material-symbols-outlined icon-filled text-[24px]" data-icon="person">person</span>
+</button>
+</nav>
+<!-- Desktop Nav Fallback (hidden on mobile) -->
+<nav class="hidden md:flex fixed top-0 left-0 h-full w-20 flex-col items-center py-xl bg-surface-container-lowest border-r border-surface-variant z-50 shadow-[10px_0px_30px_rgba(150,182,197,0.05)]">
+<div class="flex flex-col gap-lg mt-xl">
+<button class="flex flex-col items-center justify-center text-outline p-3 hover:bg-surface-container-high transition-colors rounded-xl"><span class="material-symbols-outlined">home</span></button>
+<button class="flex flex-col items-center justify-center text-outline p-3 hover:bg-surface-container-high transition-colors rounded-xl"><span class="material-symbols-outlined">history</span></button>
+<button class="flex flex-col items-center justify-center text-outline p-3 hover:bg-surface-container-high transition-colors rounded-xl"><span class="material-symbols-outlined">qr_code_scanner</span></button>
+<button class="flex flex-col items-center justify-center text-outline p-3 hover:bg-surface-container-high transition-colors rounded-xl"><span class="material-symbols-outlined">leaderboard</span></button>
+<button class="flex flex-col items-center justify-center text-primary bg-secondary-container/30 rounded-full p-3"><span class="material-symbols-outlined icon-filled">person</span></button>
+</div>
+</nav>
+</body></html>
