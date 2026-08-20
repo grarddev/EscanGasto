@@ -9,5 +9,7 @@ import com.example.escangasto.data.repository.ExpenseRepository
  */
 class EscanGastoApplication : Application() {
     val database: AppDatabase by lazy { AppDatabase.getDatabase(this) }
-    val repository: ExpenseRepository by lazy { ExpenseRepository(database.expenseDao()) }
+    val repository: ExpenseRepository by lazy {
+        ExpenseRepository(database.expenseDao(), database.incomeDao(), database.categoryDao())
+    }
 }

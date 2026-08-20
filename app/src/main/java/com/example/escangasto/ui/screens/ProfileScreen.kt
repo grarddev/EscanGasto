@@ -116,13 +116,13 @@ fun ProfileScreen() {
             
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Alex Thompson",
+                text = "Gerardo Jimenez",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = OnSurface
             )
             Text(
-                text = "alex.thompson@example.com",
+                text = "gerardprogramacion@gmail.com",
                 fontSize = 14.sp,
                 color = Outline
             )
@@ -230,7 +230,7 @@ fun ProfileScreen() {
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
-                            text = "Cerrar sesión",
+                            text = "Borrar datos",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Error

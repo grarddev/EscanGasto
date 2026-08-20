@@ -28,8 +28,10 @@ import androidx.compose.ui.unit.sp
 import com.example.escangasto.data.model.ExpenseEntity
 import com.example.escangasto.ui.theme.*
 import com.example.escangasto.ui.viewmodel.ExpenseViewModel
+import com.example.escangasto.utils.QuincenaUtils
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.Locale
 
 /**
  * Retorna el color de fondo del chip según la categoría del gasto.
@@ -50,19 +52,35 @@ fun HomeScreen(
 ) {
     // Observar datos reales de Room como State de Compose
     val allExpenses by viewModel.expenses.collectAsState()
+    val allIncomes by viewModel.incomes.collectAsState()
     val totalSum by viewModel.totalSum.collectAsState()
 
+    // Selector de quincena: null = todas, 1 = Q1 (1-15), 2 = Q2 (16-fin)
+    var quincena by remember { mutableStateOf<Int?>(null) }
+
+    // Filtrar gastos e ingresos según la quincena seleccionada (filtro en memoria)
+    val viewExpenses = remember(allExpenses, quincena) {
+        QuincenaUtils.filterByQuincena(allExpenses, quincena) { it.date }
+    }
+    val filteredTotal = viewExpenses.sumOf { it.amount }
+
+    val viewIncomes = remember(allIncomes, quincena) {
+        QuincenaUtils.filterByQuincena(allIncomes, quincena) { it.date }
+    }
+    val filteredIncomesTotal = viewIncomes.sumOf { it.amount }
+
     // Solo mostrar los 3 más recientes en home
-    val recentTickets = allExpenses.take(3)
+    val recentTickets = viewExpenses.take(3)
 
     // Calcular porcentajes por categoría a partir de los datos reales
-    val groupedByCategory = allExpenses.groupBy { it.category }
+    val groupedByCategory = viewExpenses.groupBy { it.category }
     val categories = listOf("Comida", "Transporte", "Ocio", "Otros")
     val catAmounts = categories.map { cat ->
         groupedByCategory[cat]?.sumOf { it.amount } ?: 0.0
     }
     val grandTotal = catAmounts.sum().takeIf { it > 0 } ?: 1.0
     val catSweeps = catAmounts.map { ((it / grandTotal) * 360f).toFloat() }
+    val balance = filteredIncomesTotal - filteredTotal
 
     // Calcular el mes actual para mostrar en la tarjeta
     val currentMonth = remember {
@@ -166,7 +184,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         // Mostrar suma real formateada, o $0.00 si no hay datos
                         Text(
-                            text = "$${String.format("%.2f", totalSum ?: 0.0)}",
+                            text = "$${String.format(Locale.US, "%.2f", filteredTotal)}",
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,
                             color = OnSecondary
@@ -185,13 +203,84 @@ fun HomeScreen(
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "${allExpenses.size} tickets registrados",
+Text(
+                                text = "${viewExpenses.size} tickets registrados",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = OnSecondary
                             )
                         }
+                    }
+                }
+            }
+        }
+
+        // Selector de quincena
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    null to "Todas",
+                    1 to "Q1 (1-15)",
+                    2 to "Q2 (16-31)"
+                ).forEach { (q, label) ->
+                    val selected = quincena == q
+                    FilterChip(
+                        selected = selected,
+                        onClick = { quincena = q },
+                        label = { Text(label, fontSize = 12.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = SurfaceContainerLowest,
+                            labelColor = OnSurfaceVariant
+                        )
+                    )
+                }
+            }
+        }
+
+        // Tarjeta de Balance — ingresos menos gastos
+        item {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = PrimaryContainer),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(135.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
+                ) {
+                    Canvas(modifier = Modifier.align(Alignment.BottomEnd)) {
+                        drawCircle(
+                            color = Primary.copy(alpha = 0.15f),
+                            radius = 100.dp.toPx()
+                        )
+                    }
+                    Column(modifier = Modifier.align(Alignment.CenterStart)) {
+                        Text(
+                            text = "Balance de la quincena",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "$${String.format(Locale.US, "%.2f", balance)}",
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (balance >= 0) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.error
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Ingresos: $${String.format(Locale.US, "%.2f", filteredIncomesTotal)}   ·   Gastos: $${String.format(Locale.US, "%.2f", filteredTotal)}",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
+                        )
                     }
                 }
             }
@@ -221,7 +310,7 @@ fun HomeScreen(
                         modifier = Modifier.size(160.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (allExpenses.isEmpty()) {
+                        if (viewExpenses.isEmpty()) {
                             // Estado vacío: dona gris completa
                             Canvas(modifier = Modifier.fillMaxSize()) {
                                 drawArc(
@@ -272,7 +361,7 @@ fun HomeScreen(
                                 3 -> "Otros"
                                 else -> "Total"
                             }
-                            val centerValue = if (allExpenses.isEmpty()) {
+                            val centerValue = if (viewExpenses.isEmpty()) {
                                 "Sin datos"
                             } else when (selectedCategoryIndex) {
                                 in 0..3 -> {
@@ -386,7 +475,7 @@ fun HomeScreen(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "-$${String.format("%.2f", ticket.amount)}",
+                        text = "-$${String.format(Locale.US, "%.2f", ticket.amount)}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnBackground

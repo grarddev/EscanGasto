@@ -16,6 +16,9 @@ data class OcrResult(
 
 object OcrParser {
 
+    // Meses abreviados en español para normalizar fechas al formato canónico "dd MMM yyyy"
+    private val monthNamesEs = arrayOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+
     // Patrones para buscar fecha
     private val datePatterns = listOf(
         Pattern.compile("\\b(\\d{1,2})[-/](\\d{1,2})[-/](\\d{2,4})\\b"), // 24/10/2023, 24-10-23
@@ -27,6 +30,12 @@ object OcrParser {
 
     // Palabras clave comunes de total
     private val totalKeywords = listOf("total", "neto", "pago", "import", "monto", "sum")
+
+    /** Convierte una fecha en formato "dd MMM yyyy" (es-MX), el canónico de la app. */
+    private fun formatDate(day: Int, month: Int, year: Int): String {
+        val fullYear = if (year in 0..99) 2000 + year else year
+        return String.format(Locale.US, "%02d %s %d", day, monthNamesEs[month - 1], fullYear)
+    }
 
     /**
      * Parsea las líneas de texto reconocidas por ML Kit para extraer Comercio, Monto y Fecha.
@@ -58,10 +67,27 @@ object OcrParser {
 
         // 2. Extraer fecha
         for (line in lines) {
-            for (pattern in datePatterns) {
+            for ((index, pattern) in datePatterns.withIndex()) {
                 val matcher = pattern.matcher(line)
                 if (matcher.find()) {
-                    dateStr = matcher.group()
+                    val (day, month, year) = if (index == 0) {
+                        Triple(
+                            matcher.group(1).toIntOrNull(),
+                            matcher.group(2).toIntOrNull(),
+                            matcher.group(3).toIntOrNull()
+                        )
+                    } else {
+                        Triple(
+                            matcher.group(3).toIntOrNull(),
+                            matcher.group(2).toIntOrNull(),
+                            matcher.group(1).toIntOrNull()
+                        )
+                    }
+                    dateStr = if (day != null && month != null && year != null && month in 1..12 && day in 1..31) {
+                        formatDate(day, month, year)
+                    } else {
+                        matcher.group()
+                    }
                     break
                 }
             }
@@ -97,7 +123,7 @@ object OcrParser {
         return OcrResult(
             merchant = merchant,
             amount = amount,
-            date = dateStr ?: SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+            date = dateStr ?: SimpleDateFormat("dd MMM yyyy", Locale("es", "MX")).format(Date())
         )
     }
 }

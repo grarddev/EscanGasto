@@ -4,13 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QrCode
@@ -19,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -52,11 +54,27 @@ fun EscanGastoApp() {
 
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
     var showConfirmationScreen by rememberSaveable { mutableStateOf(false) }
+    var fabMenuOpen by remember { mutableStateOf(false) }
+
+    fun openConfirmationForCreate() {
+        viewModel.pendingOcrResult = null
+        viewModel.editingExpense = null
+        showConfirmationScreen = true
+    }
+
+    fun openConfirmationForEdit(expense: com.example.escangasto.data.model.ExpenseEntity) {
+        viewModel.startEditing(expense)
+        showConfirmationScreen = true
+    }
 
     if (showConfirmationScreen) {
         ConfirmationScreen(
             viewModel = viewModel,
-            onBackClick = { showConfirmationScreen = false },
+            onBackClick = {
+                viewModel.pendingOcrResult = null
+                viewModel.editingExpense = null
+                showConfirmationScreen = false
+            },
             onSaveClick = {
                 showConfirmationScreen = false
                 currentDestination = AppDestinations.HOME
@@ -75,7 +93,10 @@ fun EscanGastoApp() {
                         },
                         label = { Text(destination.label, fontSize = 10.sp, maxLines = 1) },
                         selected = destination == currentDestination,
-                        onClick = { currentDestination = destination }
+                        onClick = {
+                            fabMenuOpen = false
+                            currentDestination = destination
+                        }
                     )
                 }
             },
@@ -86,17 +107,79 @@ fun EscanGastoApp() {
                 containerColor = com.example.escangasto.ui.theme.Background,
                 floatingActionButton = {
                     if (currentDestination == AppDestinations.HOME) {
-                        FloatingActionButton(
-                            onClick = { currentDestination = AppDestinations.QR },
-                            shape = CircleShape,
-                            containerColor = Primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.padding(bottom = 16.dp)
+                        Column(
+                            modifier = Modifier
+                                .padding(end = 20.dp, bottom = 16.dp),
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = "Escanear Ticket"
-                            )
+                            if (fabMenuOpen) {
+                                // Agregar gasto manualmente
+                                SmallFloatingActionButton(
+                                    onClick = {
+                                        fabMenuOpen = false
+                                        openConfirmationForCreate()
+                                    },
+                                    containerColor = Primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    shape = CircleShape
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Add,
+                                        contentDescription = "Agregar Manual"
+                                    )
+                                }
+                                Text(
+                                    text = "Manual",
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier
+                                        .background(
+                                            MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            CircleShape
+                                        )
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                                // Escanear ticket
+                                SmallFloatingActionButton(
+                                    onClick = {
+                                        fabMenuOpen = false
+                                        viewModel.pendingOcrResult = null
+                                        viewModel.editingExpense = null
+                                        currentDestination = AppDestinations.QR
+                                    },
+                                    containerColor = Primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    shape = CircleShape
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.QrCode,
+                                        contentDescription = "Escanear Ticket"
+                                    )
+                                }
+                                Text(
+                                    text = "Escanear",
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    modifier = Modifier
+                                        .background(
+                                            MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            CircleShape
+                                        )
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                            FloatingActionButton(
+                                onClick = { fabMenuOpen = !fabMenuOpen },
+                                shape = CircleShape,
+                                containerColor = Primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ) {
+                                Icon(
+                                    imageVector = if (fabMenuOpen) Icons.Default.Close else Icons.Default.Add,
+                                    contentDescription = if (fabMenuOpen) "Cerrar menú" else "Agregar gasto"
+                                )
+                            }
                         }
                     }
                 }
@@ -110,16 +193,20 @@ fun EscanGastoApp() {
                         AppDestinations.HOME -> HomeScreen(
                             viewModel = viewModel,
                             onNavigateToAllTickets = { currentDestination = AppDestinations.HISTORY },
-                            onTicketClick = { showConfirmationScreen = true }
+                            onTicketClick = { expense -> openConfirmationForEdit(expense) }
                         )
                         AppDestinations.HISTORY -> HistoryScreen(
                             viewModel = viewModel,
-                            onExpenseClick = { showConfirmationScreen = true }
+                            onExpenseClick = { expense -> openConfirmationForEdit(expense) }
                         )
+                        AppDestinations.INCOME -> IncomeScreen(viewModel = viewModel)
                         AppDestinations.QR -> ScanScreen(
                             viewModel = viewModel,
                             onBackClick = { currentDestination = AppDestinations.HOME },
-                            onCaptureSuccess = { showConfirmationScreen = true }
+                            onCaptureSuccess = {
+                                viewModel.editingExpense = null
+                                showConfirmationScreen = true
+                            }
                         )
                         AppDestinations.STATS -> StatsScreen(
                             viewModel = viewModel,
@@ -140,7 +227,8 @@ enum class AppDestinations(
 ) {
     HOME("Home", Icons.Default.Home),
     HISTORY("Historial", Icons.Default.History),
-    QR("Escanear", Icons.Default.QrCode),
-    STATS("Estadísticas", Icons.Default.QueryStats),
+    INCOME("Ingresos", Icons.Default.AccountBalanceWallet),
+    STATS("Gráficas", Icons.Default.QueryStats),
     PROFILE("Perfil", Icons.Default.AccountBox),
+    QR("Escanear", Icons.Default.QrCode),
 }

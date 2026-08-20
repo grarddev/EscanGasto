@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import com.example.escangasto.data.model.ExpenseEntity
 import com.example.escangasto.ui.theme.*
 import com.example.escangasto.ui.viewmodel.ExpenseViewModel
+import java.util.Locale
 
 /** Asigna un icono genérico de Material según la categoría del gasto. */
 private fun categoryIcon(category: String): ImageVector = when (category.lowercase()) {
@@ -37,6 +38,10 @@ fun HistoryScreen(
     onExpenseClick: (ExpenseEntity) -> Unit = {}
 ) {
     val expenses by viewModel.expenses.collectAsState()
+    var quincena by remember { mutableStateOf<Int?>(null) }
+    val viewExpenses = remember(expenses, quincena) {
+        com.example.escangasto.utils.QuincenaUtils.filterByQuincena(expenses, quincena) { it.date }
+    }
 
     Column(
         modifier = Modifier
@@ -51,7 +56,7 @@ fun HistoryScreen(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
         )
 
-        // Chips de filtro (UI decorativa, funcionalidad pendiente)
+        // Selector de quincena
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -59,12 +64,27 @@ fun HistoryScreen(
                 .padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChipItem(label = "Este Mes", icon = Icons.Default.CalendarToday)
-            FilterChipItem(label = "Categorías", icon = Icons.Default.Category)
-            FilterChipItem(label = "Más recientes", icon = Icons.Default.Sort, showArrow = false)
+            listOf(
+                null to "Todas",
+                1 to "Q1 (1-15)",
+                2 to "Q2 (16-31)"
+            ).forEach { (q, label) ->
+                val selected = quincena == q
+                FilterChip(
+                    selected = selected,
+                    onClick = { quincena = q },
+                    label = { Text(label, fontSize = 12.sp) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = Primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = SurfaceContainerLowest,
+                        labelColor = OnSurfaceVariant
+                    )
+                )
+            }
         }
 
-        if (expenses.isEmpty()) {
+        if (viewExpenses.isEmpty()) {
             // Estado vacío
             Box(
                 modifier = Modifier
@@ -87,7 +107,7 @@ fun HistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 contentPadding = PaddingValues(bottom = 80.dp)
             ) {
-                items(expenses, key = { it.id }) { expense ->
+                items(viewExpenses, key = { it.id }) { expense ->
                     val icon = categoryIcon(expense.category)
                     val bgColor = categoryColor(expense.category)
 
@@ -128,7 +148,7 @@ fun HistoryScreen(
                             )
                         }
                         Text(
-                            text = "-$${String.format("%.2f", expense.amount)}",
+                            text = "-$${String.format(Locale.US, "%.2f", expense.amount)}",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = OnSurface
