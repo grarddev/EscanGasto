@@ -25,11 +25,19 @@ object OcrParser {
         Pattern.compile("\\b(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})\\b")  // 2023-10-24
     )
 
-    // Patrones para identificar posibles líneas que contengan montos
-    private val amountPattern = Pattern.compile("[$]?\\s*(\\d{1,6}\\.\\d{2})\\b")
+    // Importes con centavos, con o sin coma de miles: 187.50, 1250.00, 1,250.00
+    private val amountPattern = Pattern.compile("[$]?\\s*(\\d{1,3}(?:,\\d{3})+\\.\\d{2}|\\d{1,6}\\.\\d{2})\\b")
 
     // Palabras clave comunes de total
     private val totalKeywords = listOf("total", "neto", "pago", "import", "monto", "sum")
+    private val totalPattern = Pattern.compile("\\btotal\\b", Pattern.CASE_INSENSITIVE)
+
+    /** «Total» pesa más que «su pago» o «subtotal», y esos más que un importe suelto. */
+    private fun totalWeight(line: String): Int = when {
+        totalPattern.matcher(line).find() -> 2
+        totalKeywords.any { line.contains(it, ignoreCase = true) } -> 1
+        else -> 0
+    }
 
     /** Convierte una fecha en formato "dd MMM yyyy" (es-MX), el canónico de la app. */
     private fun formatDate(day: Int, month: Int, year: Int): String {
@@ -95,29 +103,19 @@ object OcrParser {
         }
 
         // 3. Extraer monto total
-        // Estrategia: Buscar líneas que contengan palabras clave de "total" y extraer el primer número decimal cercano
-        var totalFound = false
-        val candidateAmounts = mutableListOf<Double>()
-
+        // Gana la línea que más pesa. A igual peso, la última; si ninguna nombra un total, el importe más grande.
+        var bestWeight = 0
         for (line in lines) {
-            val lower = line.lowercase()
+            val weight = totalWeight(line)
             val matcher = amountPattern.matcher(line)
             while (matcher.find()) {
-                val value = matcher.group(1).toDoubleOrNull()
-                if (value != null) {
-                    candidateAmounts.add(value)
-                    // Si la línea contiene una palabra clave de total, tiene prioridad
-                    if (totalKeywords.any { lower.contains(it) }) {
-                        amount = value
-                        totalFound = true
-                    }
+                val value = matcher.group(1).replace(",", "").toDoubleOrNull() ?: continue
+                val best = amount
+                if (best == null || weight > bestWeight || (weight == bestWeight && (weight > 0 || value > best))) {
+                    amount = value
+                    bestWeight = weight
                 }
             }
-        }
-
-        // Si no encontramos un total explícito con palabra clave, tomamos el valor más grande
-        if (!totalFound && candidateAmounts.isNotEmpty()) {
-            amount = candidateAmounts.maxOrNull()
         }
 
         return OcrResult(
