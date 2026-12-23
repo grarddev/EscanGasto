@@ -93,7 +93,11 @@ fun HistoryScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No hay gastos registrados.\nPresiona + en la pantalla principal para agregar tu primer ticket.",
+                    text = if (expenses.isEmpty()) {
+                        "No hay gastos registrados.\nPresiona + en la pantalla principal para agregar tu primer ticket."
+                    } else {
+                        "No hay gastos en esta quincena."
+                    },
                     color = OnSurfaceVariant,
                     fontSize = 14.sp
                 )

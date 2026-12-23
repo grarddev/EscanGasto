@@ -1,56 +1,51 @@
 package com.example.escangasto.utils
 
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 /**
- * Utilidades para dividir los gastos en quincenas.
+ * Utilidades para ver los movimientos por quincena del mes en curso.
  *
  * Quincena 1: días 1 al 15.
  * Quincena 2: días 16 al final del mes.
  */
 object QuincenaUtils {
 
-    /** Formatos de fecha soportados según el origen del dato (OCR o formulario). */
-    private val DATE_FORMATS = listOf(
-        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()),
-        SimpleDateFormat("dd MMM yyyy", Locale("es", "MX"))
-    )
+    private val MONTHS = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
-    /**
-     * Extrae el día del mes a partir de una fecha en formato texto.
-     * Soporta "dd/MM/yyyy" (OCR) y "dd MMM yyyy" (formulario).
-     * Devuelve null si no se puede interpretar.
-     */
-    fun dayOfMonth(date: String): Int? {
-        for (format in DATE_FORMATS) {
-            try {
-                val parsed = format.parse(date) ?: continue
-                val calendar = Calendar.getInstance()
-                calendar.time = parsed
-                return calendar.get(Calendar.DAY_OF_MONTH)
-            } catch (_: Exception) {
-                // Probar con el siguiente formato
-            }
-        }
-        return null
+    // "05 dic 2026". Según el teléfono, un mismo mes se escribe "sep", "sept" o "sep.": bastan tres letras.
+    private val NAMED_MONTH = Regex("""(\d{1,2}) ([a-z]{3})[a-z]*\.? (\d{4}|\d{2})""")
+
+    // "05/12/2026"
+    private val NUMERIC_MONTH = Regex("""(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})""")
+
+    /** Día, mes y año de una fecha en texto. Devuelve null si no se puede interpretar. */
+    private fun parse(date: String): Triple<Int, Int, Int>? {
+        val text = date.trim().lowercase()
+        val named = NAMED_MONTH.matchEntire(text)
+        val match = named ?: NUMERIC_MONTH.matchEntire(text) ?: return null
+
+        val day = match.groupValues[1].toInt()
+        val month = if (named != null) MONTHS.indexOf(match.groupValues[2]) + 1 else match.groupValues[2].toInt()
+        val year = match.groupValues[3].toInt().let { if (it < 100) 2000 + it else it }
+
+        return if (month in 1..12 && day in 1..31) Triple(day, month, year) else null
     }
 
     /**
-     * Determina la quincena de una fecha: 1 (días 1-15) o 2 (días 16-31).
-     * Devuelve null si no se puede interpretar la fecha.
+     * Filtra una lista por quincena del mes de [today]. Si [quincena] es null, no filtra.
      */
-    fun quincenaOf(date: String): Int? {
-        val day = dayOfMonth(date) ?: return null
-        return if (day <= 15) 1 else 2
-    }
-
-    /**
-     * Filtra una lista de gastos por quincena. Si [quincena] es null, no filtra.
-     */
-    fun <T> filterByQuincena(list: List<T>, quincena: Int?, dateOf: (T) -> String): List<T> {
+    fun <T> filterByQuincena(
+        list: List<T>,
+        quincena: Int?,
+        today: Calendar = Calendar.getInstance(),
+        dateOf: (T) -> String
+    ): List<T> {
         if (quincena == null) return list
-        return list.filter { quincenaOf(dateOf(it)) == quincena }
+        return list.filter { item ->
+            val (day, month, year) = parse(dateOf(item)) ?: return@filter false
+            year == today.get(Calendar.YEAR) &&
+                month == today.get(Calendar.MONTH) + 1 &&
+                quincena == if (day <= 15) 1 else 2
+        }
     }
 }

@@ -177,7 +177,7 @@ fun HomeScreen(
                     }
                     Column(modifier = Modifier.align(Alignment.CenterStart)) {
                         Text(
-                            text = "Gasto total $currentMonth",
+                            text = if (quincena == null) "Gasto total" else "Gasto total $currentMonth",
                             fontSize = 14.sp,
                             color = OnSecondary.copy(alpha = 0.9f)
                         )
@@ -264,7 +264,7 @@ Text(
                     }
                     Column(modifier = Modifier.align(Alignment.CenterStart)) {
                         Text(
-                            text = "Balance de la quincena",
+                            text = if (quincena == null) "Balance total" else "Balance de la quincena",
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )
