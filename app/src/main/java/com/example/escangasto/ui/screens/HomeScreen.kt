@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,7 +29,8 @@ import androidx.compose.ui.unit.sp
 import com.example.escangasto.data.model.ExpenseEntity
 import com.example.escangasto.ui.theme.*
 import com.example.escangasto.ui.viewmodel.ExpenseViewModel
-import com.example.escangasto.utils.QuincenaUtils
+import com.example.escangasto.utils.FinancialPeriodUtils
+import com.example.escangasto.ui.components.PeriodSelector
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
@@ -47,6 +49,8 @@ fun categoryColor(category: String): Color = when (category.lowercase()) {
 @Composable
 fun HomeScreen(
     viewModel: ExpenseViewModel,
+    displayName: String,
+    onProfileClick: () -> Unit,
     onNavigateToAllTickets: () -> Unit = {},
     onTicketClick: (ExpenseEntity) -> Unit = {}
 ) {
@@ -55,17 +59,19 @@ fun HomeScreen(
     val allIncomes by viewModel.incomes.collectAsState()
     val totalSum by viewModel.totalSum.collectAsState()
 
-    // Selector de quincena: null = todas, 1 = Q1 (1-15), 2 = Q2 (16-fin)
-    var quincena by remember { mutableStateOf<Int?>(null) }
+    // Periodo elegido: null = todos los movimientos
+    val periods by viewModel.financialPeriods.collectAsState()
+    LaunchedEffect(periods) { viewModel.initializeCurrentPeriod(periods) }
+    val selectedPeriod = periods.firstOrNull { it.startIncomeId == viewModel.selectedPeriodStartId }
 
-    // Filtrar gastos e ingresos según la quincena seleccionada (filtro en memoria)
-    val viewExpenses = remember(allExpenses, quincena) {
-        QuincenaUtils.filterByQuincena(allExpenses, quincena) { it.date }
+    // Filtrar gastos e ingresos según el periodo seleccionado (filtro en memoria)
+    val viewExpenses = remember(allExpenses, selectedPeriod) {
+        FinancialPeriodUtils.filter(allExpenses, selectedPeriod) { it.date }
     }
     val filteredTotal = viewExpenses.sumOf { it.amount }
 
-    val viewIncomes = remember(allIncomes, quincena) {
-        QuincenaUtils.filterByQuincena(allIncomes, quincena) { it.date }
+    val viewIncomes = remember(allIncomes, selectedPeriod) {
+        FinancialPeriodUtils.filter(allIncomes, selectedPeriod) { it.date }
     }
     val filteredIncomesTotal = viewIncomes.sumOf { it.amount }
 
@@ -128,7 +134,7 @@ fun HomeScreen(
             ) {
                 Column {
                     Text(
-                        text = "¡Hola, Usuario!",
+                        text = "¡Hola, $displayName!",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         color = OnBackground
@@ -140,15 +146,15 @@ fun HomeScreen(
                     )
                 }
                 IconButton(
-                    onClick = triggerBellWobble,
+                    onClick = onProfileClick,
                     modifier = Modifier
                         .size(40.dp)
                         .background(SurfaceContainerLowest, CircleShape)
                         .graphicsLayer(rotationZ = bellRotation.value)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Notifications,
-                        contentDescription = "Notificaciones",
+                        imageVector = Icons.Default.AccountCircle,
+                        contentDescription = "Abrir perfil",
                         tint = Primary
                     )
                 }
@@ -162,7 +168,7 @@ fun HomeScreen(
                 colors = CardDefaults.cardColors(containerColor = Secondary),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(130.dp)
+                    .defaultMinSize(minHeight = 146.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -177,7 +183,7 @@ fun HomeScreen(
                     }
                     Column(modifier = Modifier.align(Alignment.CenterStart)) {
                         Text(
-                            text = if (quincena == null) "Gasto total" else "Gasto total $currentMonth",
+                            text = if (selectedPeriod == null) "Gasto total" else "Gasto del periodo",
                             fontSize = 14.sp,
                             color = OnSecondary.copy(alpha = 0.9f)
                         )
@@ -215,31 +221,9 @@ Text(
             }
         }
 
-        // Selector de quincena
+        // Selector de periodo
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    null to "Todas",
-                    1 to "Q1 (1-15)",
-                    2 to "Q2 (16-31)"
-                ).forEach { (q, label) ->
-                    val selected = quincena == q
-                    FilterChip(
-                        selected = selected,
-                        onClick = { quincena = q },
-                        label = { Text(label, fontSize = 12.sp) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Primary,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                            containerColor = SurfaceContainerLowest,
-                            labelColor = OnSurfaceVariant
-                        )
-                    )
-                }
-            }
+            PeriodSelector(periods, viewModel.selectedPeriodStartId, { viewModel.selectedPeriodStartId = it }, Modifier.fillMaxWidth())
         }
 
         // Tarjeta de Balance — ingresos menos gastos
@@ -264,7 +248,7 @@ Text(
                     }
                     Column(modifier = Modifier.align(Alignment.CenterStart)) {
                         Text(
-                            text = if (quincena == null) "Balance total" else "Balance de la quincena",
+                            text = if (selectedPeriod == null) "Balance total" else "Disponible en este periodo",
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                         )

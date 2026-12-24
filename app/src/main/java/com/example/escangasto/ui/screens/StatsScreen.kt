@@ -11,7 +11,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,7 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.escangasto.ui.theme.*
 import com.example.escangasto.ui.viewmodel.ExpenseViewModel
-import com.example.escangasto.utils.QuincenaUtils
+import com.example.escangasto.utils.FinancialPeriodUtils
+import com.example.escangasto.ui.components.PeriodSelector
 import java.util.Locale
 
 @Composable
@@ -37,12 +37,13 @@ fun StatsScreen(
     val expenses by viewModel.expenses.collectAsState()
     val totalSum by viewModel.totalSum.collectAsState()
 
-    // Selector de quincena: null = todas, 1 = Q1 (1-15), 2 = Q2 (16-fin)
-    var quincena by remember { mutableStateOf<Int?>(null) }
+    // Periodo elegido: null = todos los movimientos
+    val periods by viewModel.financialPeriods.collectAsState()
+    val selectedPeriod = periods.firstOrNull { it.startIncomeId == viewModel.selectedPeriodStartId }
 
-    // Filtrar gastos según la quincena seleccionada (filtro en memoria)
-    val filteredExpenses = remember(expenses, quincena) {
-        QuincenaUtils.filterByQuincena(expenses, quincena) { it.date }
+    // Filtrar gastos según el periodo seleccionado (filtro en memoria)
+    val filteredExpenses = remember(expenses, selectedPeriod) {
+        FinancialPeriodUtils.filter(expenses, selectedPeriod) { it.date }
     }
 
     // Agrupar gastos por categoría y calcular totales reales
@@ -52,11 +53,14 @@ fun StatsScreen(
         groupedByCategory[cat]?.sumOf { it.amount } ?: 0.0
     }
 
-    val totalIncomes by viewModel.totalIncomesSum.collectAsState()
+    val incomes by viewModel.incomes.collectAsState()
+    val periodIncomes = remember(incomes, selectedPeriod) {
+        FinancialPeriodUtils.filter(incomes, selectedPeriod) { it.date }
+    }
 
     // El presupuesto mensual se define dinámicamente como la suma de ingresos registrados.
     // Si no hay ingresos, se asume un fallback de 1000.0.
-    val budgetTotal = if (totalIncomes != null && totalIncomes!! > 0.0) totalIncomes!! else 1000.0
+    val budgetTotal = periodIncomes.sumOf { it.amount }
     val totalGastado = filteredExpenses.sumOf { it.amount }
     val budgetProgress = if (budgetTotal > 0.0) (totalGastado / budgetTotal).coerceIn(0.0, 1.0).toFloat() else 0f
 
@@ -89,42 +93,10 @@ fun StatsScreen(
                 fontWeight = FontWeight.SemiBold,
                 color = OnBackground
             )
-            IconButton(onClick = { /* Compartir */ }) {
-                Icon(
-                    imageVector = Icons.Default.Share,
-                    contentDescription = "Compartir",
-                    tint = OnBackground
-                )
-            }
+            Spacer(modifier = Modifier.size(48.dp))
         }
 
-        // Selector de quincena
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf(
-                null to "Todas",
-                1 to "Q1 (1-15)",
-                2 to "Q2 (16-31)"
-            ).forEach { (q, label) ->
-                val selected = quincena == q
-                FilterChip(
-                    selected = selected,
-                    onClick = { quincena = q },
-                    label = { Text(label, fontSize = 12.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        containerColor = SurfaceContainerLowest,
-                        labelColor = OnSurfaceVariant
-                    )
-                )
-            }
-        }
+        PeriodSelector(periods, viewModel.selectedPeriodStartId, { viewModel.selectedPeriodStartId = it })
 
         LazyColumn(
             modifier = Modifier

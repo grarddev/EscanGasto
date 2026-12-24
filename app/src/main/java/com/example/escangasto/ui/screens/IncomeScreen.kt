@@ -1,6 +1,7 @@
 package com.example.escangasto.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -48,6 +49,9 @@ private fun sanitizeAmount(input: String): String {
 fun IncomeScreen(viewModel: ExpenseViewModel) {
     val incomes by viewModel.incomes.collectAsState()
     val totalIncomes by viewModel.totalIncomesSum.collectAsState()
+    val periods by viewModel.financialPeriods.collectAsState()
+    val currentPeriod = periods.firstOrNull { it.startIncomeId == viewModel.selectedPeriodStartId }
+    val boundaryCount = incomes.count { it.isPeriodBoundary }
 
     var showAddDialog by remember { mutableStateOf(false) }
 
@@ -71,6 +75,20 @@ fun IncomeScreen(viewModel: ExpenseViewModel) {
             color = OnBackground,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
         )
+
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = Primary),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                Text("RESUMEN DEL PERIODO", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = OnPrimary.copy(alpha = .75f))
+                Spacer(Modifier.height(6.dp))
+                Text(currentPeriod?.label ?: "Configura tu primer pago", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = OnPrimary)
+                Spacer(Modifier.height(6.dp))
+                Text("$boundaryCount pagos que delimitan periodos", fontSize = 13.sp, color = OnPrimary.copy(alpha = .85f))
+            }
+        }
 
         // Total de ingresos
         Card(
@@ -114,6 +132,11 @@ fun IncomeScreen(viewModel: ExpenseViewModel) {
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+
+        if (incomes.isNotEmpty()) {
+            IncomeTrendChart(incomes)
+            Spacer(modifier = Modifier.height(8.dp))
+        }
 
         if (incomes.isEmpty()) {
             Box(
@@ -168,16 +191,37 @@ fun IncomeScreen(viewModel: ExpenseViewModel) {
             initialDate = now,
             initialTime = nowTime,
             onDismiss = { showAddDialog = false },
-            onSave = { concept, amount, date, time ->
+            onSave = { concept, amount, date, time, isPeriodBoundary ->
                 viewModel.saveIncome(
                     concept = concept,
                     amount = amount,
                     date = date,
-                    time = time
+                    time = time,
+                    isPeriodBoundary = isPeriodBoundary
                 )
                 showAddDialog = false
             }
         )
+    }
+}
+
+@Composable
+private fun IncomeTrendChart(incomes: List<IncomeEntity>) {
+    val points = remember(incomes) { incomes.take(6).reversed().map { it.amount } }
+    val max = points.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = SurfaceContainerLowest), modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Actividad reciente", fontWeight = FontWeight.Bold, color = OnSurface)
+            Text("Tus últimos ingresos registrados", fontSize = 12.sp, color = OnSurfaceVariant)
+            Spacer(Modifier.height(16.dp))
+            Canvas(Modifier.fillMaxWidth().height(104.dp)) {
+                val gap = size.width / (points.size * 2f + 1f)
+                points.forEachIndexed { index, amount ->
+                    val height = (amount / max).toFloat() * size.height
+                    drawRoundRect(Primary, topLeft = androidx.compose.ui.geometry.Offset(gap + index * gap * 2f, size.height - height), size = androidx.compose.ui.geometry.Size(gap, height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(gap / 2f, gap / 2f))
+                }
+            }
+        }
     }
 }
 
@@ -212,7 +256,7 @@ private fun IncomeRow(income: IncomeEntity, onDelete: () -> Unit) {
                 color = OnSurface
             )
             Text(
-                text = "${income.date}, ${income.time}",
+                text = "${income.date}, ${income.time}" + if (income.isPeriodBoundary) " · inicia periodo" else "",
                 fontSize = 12.sp,
                 color = OnSurfaceVariant
             )
@@ -241,12 +285,13 @@ private fun AddIncomeDialog(
     initialDate: String,
     initialTime: String,
     onDismiss: () -> Unit,
-    onSave: (concept: String, amount: Double, date: String, time: String) -> Unit
+    onSave: (concept: String, amount: Double, date: String, time: String, isPeriodBoundary: Boolean) -> Unit
 ) {
     var concept by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var date by remember { mutableStateOf(initialDate) }
     var time by remember { mutableStateOf(initialTime) }
+    var isPeriodBoundary by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -297,6 +342,10 @@ private fun AddIncomeDialog(
                         shape = RoundedCornerShape(8.dp)
                     )
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = isPeriodBoundary, onCheckedChange = { isPeriodBoundary = it })
+                    Text("Este pago inicia un nuevo periodo financiero", fontSize = 13.sp, color = OnSurfaceVariant)
+                }
             }
         },
         confirmButton = {
@@ -304,7 +353,7 @@ private fun AddIncomeDialog(
                 onClick = {
                     val amountDouble = amount.toDoubleOrNull() ?: 0.0
                     if (concept.isNotBlank() && amountDouble > 0) {
-                        onSave(concept.trim(), amountDouble, date.trim(), time.trim())
+                        onSave(concept.trim(), amountDouble, date.trim(), time.trim(), isPeriodBoundary)
                     }
                 }
             ) {

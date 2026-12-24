@@ -8,6 +8,7 @@ import com.example.escangasto.data.model.ExpenseEntity
 import com.example.escangasto.data.model.IncomeEntity
 import com.example.escangasto.data.repository.ExpenseRepository
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -15,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.escangasto.utils.OcrResult
+import com.example.escangasto.utils.FinancialPeriod
+import com.example.escangasto.utils.FinancialPeriodUtils
 
 /**
  * ViewModel compartido por todas las pantallas de la app.
@@ -28,6 +31,17 @@ class ExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() 
 
     /** Gasto seleccionado para edición; null = creación nueva. */
     var editingExpense by mutableStateOf<ExpenseEntity?>(null)
+
+    /** Periodo elegido por el usuario; null representa todos los movimientos. */
+    var selectedPeriodStartId by mutableStateOf<Long?>(null)
+    var hasInitializedPeriodSelection by mutableStateOf(false)
+
+    fun initializeCurrentPeriod(periods: List<FinancialPeriod>) {
+        if (!hasInitializedPeriodSelection) {
+            selectedPeriodStartId = FinancialPeriodUtils.current(periods)?.startIncomeId
+            hasInitializedPeriodSelection = true
+        }
+    }
 
     /** Lista de todos los gastos, actualizada automáticamente desde SQLite. */
     val expenses = repository.allExpenses.stateIn(
@@ -63,6 +77,10 @@ class ExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() 
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList()
     )
+
+    val financialPeriods = repository.allIncomes
+        .map { FinancialPeriodUtils.periods(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList<FinancialPeriod>())
 
     /**
      * Persiste un nuevo gasto o actualiza uno existente en la base de datos.
@@ -106,7 +124,8 @@ class ExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() 
         concept: String,
         amount: Double,
         date: String,
-        time: String
+        time: String,
+        isPeriodBoundary: Boolean = false
     ) {
         viewModelScope.launch {
             repository.insertIncome(
@@ -114,7 +133,8 @@ class ExpenseViewModel(private val repository: ExpenseRepository) : ViewModel() 
                     concept = concept,
                     amount = amount,
                     date = date,
-                    time = time
+                    time = time,
+                    isPeriodBoundary = isPeriodBoundary
                 )
             )
         }

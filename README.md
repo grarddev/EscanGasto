@@ -9,8 +9,10 @@ App nativa de Android para registrar gastos con la foto de un ticket. Reconoce e
 - **Escanear:** toma la foto con la cámara o elige una de la galería.
 - **Confirmar:** revisa comercio, fecha, hora, monto y categoría. El gasto no se registra hasta que lo apruebas.
 - **Registrar a mano:** gastos e ingresos sin ticket, con categorías de gasto que tú creas.
-- **Quincenas:** el inicio, el historial y las estadísticas se filtran por quincena del mes en curso. El inicio muestra el balance entre ingresos y gastos.
+- **Periodos de pago:** marcas qué ingreso abre un periodo y ese periodo dura hasta el siguiente pago marcado. El inicio, el historial y las estadísticas se filtran por periodo, y el inicio muestra el balance entre ingresos y gastos.
+- **Historial:** busca por comercio o categoría.
 - **Estadísticas:** gasto por categoría y avance contra tus ingresos.
+- **Preferencias:** tu nombre y modo oscuro.
 
 ## Cómo lee un ticket
 
@@ -28,26 +30,22 @@ App nativa de Android para registrar gastos con la foto de un ticket. Reconoce e
 | --- | --- |
 | Interfaz | Kotlin, Jetpack Compose, Material 3 |
 | Cámara y texto | CameraX, ML Kit Text Recognition |
-| Datos | Room, con migración entre versiones |
+| Datos | Room, con migraciones entre versiones |
 | Arquitectura | MVVM con repositorio, Flow y StateFlow |
 
 ```text
 app/src/main/java/com/example/escangasto
 ├── data    entidades, consultas y repositorio
 ├── ui      pantallas, tema y ViewModel
-└── utils   lector de tickets y quincenas
+└── utils   lector de tickets y periodos de pago
 ```
 
 ## Cómo correrla
 
 Ábrela en Android Studio y ejecuta el módulo `app` en un teléfono con Android 7.0 o posterior. No necesita claves ni servidor: los datos se guardan en el teléfono.
 
-Las pruebas del lector de tickets y de las quincenas corren sin teléfono:
+Las pruebas del lector de tickets y de los periodos corren sin teléfono:
 
 ```bash
 ./gradlew testDebugUnitTest
 ```
-
-## Lo que sigue
-
-Perfil editable y modo oscuro.

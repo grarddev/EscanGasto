@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.EscanGasto" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.EscanGasto" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FF10231B</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.EscanGasto.App</item>
+    </style>
+    <style name="Theme.EscanGasto.App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#087A4A</item>
+    </style>
 </resources>

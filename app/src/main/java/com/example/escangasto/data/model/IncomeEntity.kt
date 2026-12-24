@@ -19,5 +19,10 @@ data class IncomeEntity(
     val concept: String,
     val amount: Double,
     val date: String,
-    val time: String
+    val time: String,
+    /**
+     * Un pago delimitador abre un periodo financiero. Los ingresos ordinarios
+     * (ventas, reembolsos, etc.) no cambian los limites del periodo.
+     */
+    val isPeriodBoundary: Boolean = false
 )

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -88,12 +89,14 @@ fun ScanScreen(
     val imageCapture = remember { ImageCapture.Builder().build() }
     val cameraExecutor = remember { Executors.newSingleThreadExecutor() }
     var isProcessing by remember { mutableStateOf(false) }
+    var scanError by remember { mutableStateOf<String?>(null) }
 
     // Selector de Galería
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
+            scanError = null
             isProcessing = true
             processImageUri(context, uri, { ocrResult ->
                 viewModel.pendingOcrResult = ocrResult
@@ -101,22 +104,12 @@ fun ScanScreen(
                 onCaptureSuccess()
             }, {
                 isProcessing = false
+                scanError = "No pudimos leer esa imagen. Intenta con más luz o captura otra foto."
             })
         }
     }
 
     // Animación de la línea de escaneo
-    val infiniteTransition = rememberInfiniteTransition(label = "scanLine")
-    val scanLineYFraction by infiniteTransition.animateFloat(
-        initialValue = 0.1f,
-        targetValue = 0.9f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 3000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "scanLineY"
-    )
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -159,22 +152,12 @@ fun ScanScreen(
                     .border(2.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(24.dp))
             ) {
                 // Línea de escaneo animada
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.01f)
-                        .align(Alignment.TopCenter)
-                        .offset(y = 400.dp * scanLineYFraction)
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    PrimaryContainer,
-                                    PrimaryContainer,
-                                    Color.Transparent
-                                )
-                            )
-                        )
+                Text(
+                    text = "Alinea el ticket y presiona el obturador",
+                    color = Color.White,
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(14.dp)
                 )
             }
         } else {
@@ -288,6 +271,7 @@ fun ScanScreen(
                         .clip(CircleShape)
                         .background(Color.White)
                         .clickable {
+                            scanError = null
                             isProcessing = true
                             captureAndProcess(
                                 context = context,
@@ -300,12 +284,20 @@ fun ScanScreen(
                                 },
                                 onError = {
                                     isProcessing = false
+                                    scanError = "No pudimos procesar el ticket. Intenta nuevamente."
                                 }
                             )
                         }
                         .align(Alignment.Center)
                 )
             }
+        }
+
+        scanError?.let { message ->
+            Card(
+                colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFFB3261E)),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = 136.dp)
+            ) { Text(message, color = Color.White, modifier = Modifier.padding(14.dp), textAlign = TextAlign.Center) }
         }
     }
 
